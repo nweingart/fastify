@@ -100,6 +100,16 @@ server.addHook('onResponse', function (request, reply, done) {
   expectType<void>(done(new Error()))
 })
 
+server.addHook('onResponseTime', function (request, reply, elapsedTime, done) {
+  expectType<FastifyInstance>(this)
+  expectType<FastifyRequest>(request)
+  expectType<FastifyReply>(reply)
+  expectType<number>(elapsedTime)
+  expectAssignable<(err?: FastifyError) => void>(done)
+  expectAssignable<(err?: NodeJS.ErrnoException) => void>(done)
+  expectType<void>(done(new Error()))
+})
+
 server.addHook('onTimeout', function (request, reply, done) {
   expectType<FastifyInstance>(this)
   expectType<FastifyRequest>(request)
@@ -203,6 +213,13 @@ server.addHook('onResponse', async function (request, reply) {
   expectType<FastifyInstance>(this)
   expectType<FastifyRequest>(request)
   expectType<FastifyReply>(reply)
+})
+
+server.addHook('onResponseTime', async function (request, reply, elapsedTime) {
+  expectType<FastifyInstance>(this)
+  expectType<FastifyRequest>(request)
+  expectType<FastifyReply>(reply)
+  expectType<number>(elapsedTime)
 })
 
 server.addHook('onTimeout', async function (request, reply) {

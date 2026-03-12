@@ -439,6 +439,65 @@ export type onResponseMetaHookHandler<
   : onResponseAsyncHookHandler<RawServer, RawRequest, RawReply, RouteGeneric, ContextConfig, SchemaCompiler, TypeProvider, Logger>
 
 /**
+ * `onResponseTime` is a hook that fires after every response with the request duration in milliseconds.
+ * It is useful for custom metrics collection.
+ */
+export interface onResponseTimeHookHandler<
+  RawServer extends RawServerBase = RawServerDefault,
+  RawRequest extends RawRequestDefaultExpression<RawServer> = RawRequestDefaultExpression<RawServer>,
+  RawReply extends RawReplyDefaultExpression<RawServer> = RawReplyDefaultExpression<RawServer>,
+  RouteGeneric extends RouteGenericInterface = RouteGenericInterface,
+  ContextConfig = ContextConfigDefault,
+  SchemaCompiler extends FastifySchema = FastifySchema,
+  TypeProvider extends FastifyTypeProvider = FastifyTypeProviderDefault,
+  Logger extends FastifyBaseLogger = FastifyBaseLogger
+> {
+  (
+    this: FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider>,
+    request: FastifyRequest<RouteGeneric, RawServer, RawRequest, SchemaCompiler, TypeProvider, ContextConfig, Logger>,
+    reply: FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>,
+    elapsedTime: number,
+    done: HookHandlerDoneFunction
+  ): void;
+}
+
+export interface onResponseTimeAsyncHookHandler<
+  RawServer extends RawServerBase = RawServerDefault,
+  RawRequest extends RawRequestDefaultExpression<RawServer> = RawRequestDefaultExpression<RawServer>,
+  RawReply extends RawReplyDefaultExpression<RawServer> = RawReplyDefaultExpression<RawServer>,
+  RouteGeneric extends RouteGenericInterface = RouteGenericInterface,
+  ContextConfig = ContextConfigDefault,
+  SchemaCompiler extends FastifySchema = FastifySchema,
+  TypeProvider extends FastifyTypeProvider = FastifyTypeProviderDefault,
+  Logger extends FastifyBaseLogger = FastifyBaseLogger
+> {
+  (
+    this: FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider>,
+    request: FastifyRequest<RouteGeneric, RawServer, RawRequest, SchemaCompiler, TypeProvider, ContextConfig, Logger>,
+    reply: FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>,
+    elapsedTime: number
+  ): Promise<unknown>;
+}
+
+// helper type which infers whether onResponseTimeHookHandler or onResponseTimeAsyncHookHandler are
+// applicable based on the specified return type.
+export type onResponseTimeMetaHookHandler<
+  RawServer extends RawServerBase = RawServerDefault,
+  RawRequest extends RawRequestDefaultExpression<RawServer> = RawRequestDefaultExpression<RawServer>,
+  RawReply extends RawReplyDefaultExpression<RawServer> = RawReplyDefaultExpression<RawServer>,
+  RouteGeneric extends RouteGenericInterface = RouteGenericInterface,
+  ContextConfig = ContextConfigDefault,
+  SchemaCompiler extends FastifySchema = FastifySchema,
+  TypeProvider extends FastifyTypeProvider = FastifyTypeProviderDefault,
+  Logger extends FastifyBaseLogger = FastifyBaseLogger,
+  Return extends ReturnType<onResponseTimeHookHandler<RawServer, RawRequest, RawReply, RouteGeneric, ContextConfig, SchemaCompiler, TypeProvider, Logger>>
+  | ReturnType<onResponseTimeAsyncHookHandler<RawServer, RawRequest, RawReply, RouteGeneric, ContextConfig, SchemaCompiler, TypeProvider, Logger>>
+  = ReturnType<onResponseTimeHookHandler<RawServer, RawRequest, RawReply, RouteGeneric, ContextConfig, SchemaCompiler, TypeProvider, Logger>>
+> = Return extends ReturnType<onResponseTimeHookHandler<RawServer, RawRequest, RawReply, RouteGeneric, ContextConfig, SchemaCompiler, TypeProvider, Logger>>
+  ? onResponseTimeHookHandler<RawServer, RawRequest, RawReply, RouteGeneric, ContextConfig, SchemaCompiler, TypeProvider, Logger>
+  : onResponseTimeAsyncHookHandler<RawServer, RawRequest, RawReply, RouteGeneric, ContextConfig, SchemaCompiler, TypeProvider, Logger>
+
+/**
  * `onTimeout` is useful if you need to monitor the request timed out in your service. (if the `connectionTimeout` property is set on the fastify instance)
  * The onTimeout hook is executed when a request is timed out and the http socket has been hanged up. Therefore you will not be able to send data to the client.
  */
@@ -622,6 +681,7 @@ export type LifecycleHook = 'onRequest'
 | 'preSerialization'
 | 'onSend'
 | 'onResponse'
+| 'onResponseTime'
 | 'onRequest'
 | 'onError'
 | 'onTimeout'
@@ -641,15 +701,17 @@ export type LifecycleHookLookup<K extends LifecycleHook> = K extends 'onRequest'
             ? onSendHookHandler
             : K extends 'onResponse'
               ? onResponseHookHandler
-              : K extends 'onRequest'
-                ? onRequestHookHandler
-                : K extends 'onError'
-                  ? onErrorHookHandler
-                  : K extends 'onTimeout'
-                    ? onTimeoutHookHandler
-                    : K extends 'onRequestAbort'
-                      ? onRequestAbortHookHandler
-                      : never
+              : K extends 'onResponseTime'
+                ? onResponseTimeHookHandler
+                : K extends 'onRequest'
+                  ? onRequestHookHandler
+                  : K extends 'onError'
+                    ? onErrorHookHandler
+                    : K extends 'onTimeout'
+                      ? onTimeoutHookHandler
+                      : K extends 'onRequestAbort'
+                        ? onRequestAbortHookHandler
+                        : never
 
 export type LifecycleHookAsyncLookup<K extends LifecycleHook> = K extends 'onRequest'
   ? onRequestAsyncHookHandler
@@ -665,15 +727,17 @@ export type LifecycleHookAsyncLookup<K extends LifecycleHook> = K extends 'onReq
             ? onSendAsyncHookHandler
             : K extends 'onResponse'
               ? onResponseAsyncHookHandler
-              : K extends 'onRequest'
-                ? onRequestAsyncHookHandler
-                : K extends 'onError'
-                  ? onErrorAsyncHookHandler
-                  : K extends 'onTimeout'
-                    ? onTimeoutAsyncHookHandler
-                    : K extends 'onRequestAbort'
-                      ? onRequestAbortAsyncHookHandler
-                      : never
+              : K extends 'onResponseTime'
+                ? onResponseTimeAsyncHookHandler
+                : K extends 'onRequest'
+                  ? onRequestAsyncHookHandler
+                  : K extends 'onError'
+                    ? onErrorAsyncHookHandler
+                    : K extends 'onTimeout'
+                      ? onTimeoutAsyncHookHandler
+                      : K extends 'onRequestAbort'
+                        ? onRequestAbortAsyncHookHandler
+                        : never
 
 // Application Hooks
 
