@@ -601,6 +601,7 @@ export interface FastifyInstance<
     onConstructorPoisoning?: ConstructorAction,
     pluginTimeout?: number,
     requestIdHeader?: string | false,
+    requestIdResponseHeader?: string | false,
     requestIdLogLabel?: string,
     http2SessionTimeout?: number,
     useSemicolonDelimiter?: boolean,

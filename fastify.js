@@ -846,9 +846,16 @@ function processOptions (options, defaultRoute, onBadUrl) {
 
   validateBodyLimitOption(options.bodyLimit)
 
+  if (options.requestIdHeader === undefined) {
+    options.requestIdHeader = defaultInitOptions.requestIdHeader
+  }
   const requestIdHeader = typeof options.requestIdHeader === 'string' && options.requestIdHeader.length !== 0 ? options.requestIdHeader.toLowerCase() : (options.requestIdHeader === true && 'request-id')
   const genReqId = reqIdGenFactory(requestIdHeader, options.genReqId)
   const requestIdLogLabel = options.requestIdLogLabel || 'reqId'
+  if (options.requestIdResponseHeader === undefined) {
+    options.requestIdResponseHeader = defaultInitOptions.requestIdResponseHeader
+  }
+  const requestIdResponseHeader = typeof options.requestIdResponseHeader === 'string' && options.requestIdResponseHeader.length !== 0 ? options.requestIdResponseHeader.toLowerCase() : (options.requestIdResponseHeader === true && 'request-id')
   options.bodyLimit = options.bodyLimit || defaultInitOptions.bodyLimit
   const disableRequestLogging = options.disableRequestLogging || false
 
@@ -873,6 +880,7 @@ function processOptions (options, defaultRoute, onBadUrl) {
   options.requestTimeout = options.requestTimeout || defaultInitOptions.requestTimeout
   options.logger = logger
   options.requestIdHeader = requestIdHeader
+  options.requestIdResponseHeader = requestIdResponseHeader
   options.requestIdLogLabel = requestIdLogLabel
   options.disableRequestLogging = disableRequestLogging
   options.ajv = ajvOptions

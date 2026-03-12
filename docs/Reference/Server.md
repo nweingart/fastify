@@ -25,6 +25,7 @@ describes the properties available in that options object.
   - [`disableRequestLogging`](#disablerequestlogging)
   - [`serverFactory`](#serverfactory)
   - [`requestIdHeader`](#requestidheader)
+  - [`requestIdResponseHeader`](#requestidresponseheader)
   - [`requestIdLogLabel`](#requestidloglabel)
   - [`genReqId`](#genreqid)
   - [`trustProxy`](#trustproxy)
@@ -479,11 +480,15 @@ Setting `requestIdHeader` to `true` will set the `requestIdHeader` to
 `"request-id"`.
 Setting `requestIdHeader` to a non-empty string will use
 the specified string as the `requestIdHeader`.
-By default `requestIdHeader` is set to `false` and will immediately use [genReqId](#genreqid).
+By default `requestIdHeader` is set to `'x-request-id'`, which means incoming
+`X-Request-Id` headers will be used as the request ID when present, falling back
+to [genReqId](#genreqid) when not.
+Setting `requestIdHeader` to `false` will ignore incoming headers and always use
+[genReqId](#genreqid).
 Setting `requestIdHeader` to an empty String (`""`) will set the
 requestIdHeader to `false`.
 
-+ Default: `false`
++ Default: `'x-request-id'`
 
 ```js
 const fastify = require('fastify')({
@@ -496,6 +501,25 @@ const fastify = require('fastify')({
 > Enabling this allows any callers to set `reqId` to a
 > value of their choosing.
 > No validation is performed on `requestIdHeader`.
+
+### `requestIdResponseHeader`
+<a id="factory-request-id-response-header"></a>
+
++ Default: `'x-request-id'`
+
+The header name used to send the request-id back in the response. When set,
+every response will include this header with the request ID (whether generated
+or propagated from the incoming request).
+
+Setting `requestIdResponseHeader` to `false` disables sending the request ID
+in the response.
+
+```js
+const fastify = require('fastify')({
+  requestIdResponseHeader: 'x-custom-request-id', // -> send request ID as 'X-Custom-Request-Id'
+  //requestIdResponseHeader: false, // -> do not include request ID in response
+})
+```
 
 ### `requestIdLogLabel`
 <a id="factory-request-id-log-label"></a>
